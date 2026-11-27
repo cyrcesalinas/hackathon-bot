@@ -1,4 +1,11 @@
-export const PRIVATE_TABLES = ['PERSON_NOTES', 'PERSON_NOTE_SCOPES', 'USER_MEMORIES', 'USER_MEMORY_SCOPES'];
+export const PRIVATE_TABLES = [
+  'PERSON_NOTES',
+  'PERSON_NOTE_SCOPES',
+  'USER_MEMORIES',
+  'USER_MEMORY_SCOPES',
+  'LIVELABS_IMPORT_RUNS',
+  'LIVELABS_WORKSHOPS',
+];
 export function isPrivateTable(name) {
   return typeof name === 'string' && PRIVATE_TABLES.includes(name.replaceAll('"', '').split('.').at(-1).toUpperCase());
 }

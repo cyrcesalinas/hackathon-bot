@@ -13,6 +13,7 @@ A Discord learning assistant powered by OpenRouter and Oracle Autonomous Databas
 | `/ai-db` | Learn about Oracle AI Database, AI Vector Search and RAG, Select AI, Autonomous AI Lakehouse, and Deep Trust AI Architecture. |
 | `/db` | Check the Oracle connection, discover the approved catalog, or query approved schema data. |
 | `/agent` | Create, browse, test, edit, delete, and run reusable learning agents. |
+| `/livelabs` | Find Oracle LiveLabs workshops with semantic vector search. |
 | `/memory` | Privately list, delete, or clear your own notes in the current channel. |
 
 Long `/research` reports use up to two bounded continuation requests. Before publishing, the bot checks that the report finishes cleanly, contains a Sources section with direct Markdown links, and does not expose internal tool-call tags. An invalid report is regenerated once in a shorter form; if that repair still fails, the bot reports the problem instead of attaching incomplete research as a completed response.
@@ -41,6 +42,13 @@ cp .env.sample .env
 ```
 
 Fill in `.env` with the credentials for the features you plan to use. Do not commit this file, an Oracle wallet, or wallet archives.
+
+Before a production deployment, verify configuration without printing secret values:
+
+```sh
+chmod 600 .env
+npm run setup:check
+```
 
 ## Configuration
 
@@ -85,6 +93,25 @@ ADB_CATALOG_OWNER=YOUR_SCHEMA
 Use a dedicated account with `SELECT` access only to the tables and views the bot may expose. `/db` builds a runtime catalog from supported columns owned by `ADB_CATALOG_OWNER`, which defaults to `ADB_USER`. It never executes model-generated SQL, but query results can still contain sensitive data and are public when used in a server channel.
 
 The connection uses node-oracledb Thin mode with `tnsnames.ora` and `ewallet.pem`; Oracle Instant Client is not required.
+
+### LiveLabs semantic search
+
+LiveLabs search stores its catalog, vectors, and in-database model in Oracle AI Database. For a simple deployment it reuses `ADB_USER` and `ADB_PASSWORD`. A production deployment can isolate these objects with two optional settings while continuing to reuse the ADB wallet and service name:
+
+```env
+LIVELABS_DB_USER=BOT_LIVELABS
+LIVELABS_DB_PASSWORD=your_livelabs_schema_password
+```
+
+The dedicated account needs `CREATE SESSION`, `CREATE TABLE`, `CREATE MINING MODEL`, a quota on `DATA`, and read/write access to `DATA_PUMP_DIR` during the default model installation. It does not need access to the agent or memory tables.
+
+Run the idempotent installer after the database settings are ready:
+
+```sh
+npm run livelabs:install
+```
+
+The installer downloads Oracle's public `all-MiniLM-L12-v2` ONNX model only when it is missing, creates or verifies the schema, merges `data/livelabs/workshops.csv`, generates only missing or failed embeddings, checks row state, and runs a semantic query. Search results include a direct link to each matching workshop. Its defaults are documented in `.env.sample`; imported text and query text always use the same model identifier.
 
 ### Agent profile storage
 
@@ -167,9 +194,27 @@ npm run dev
 
 Command registration installs the current commands and removes the known legacy `/agents`, `/challenge`, `/test`, and `/dev` commands.
 
+## Automated production setup
+
+On an Oracle Linux host with a completed `.env`, wallet, database schemas, Node.js 24, npm 11, and sudo access, the first deployment is:
+
+```sh
+npm run setup:production
+```
+
+This installs locked dependencies, validates configuration and database access, runs tests, installs and verifies LiveLabs, registers Discord commands, creates or updates `discord-example.service`, starts it, and prints recent logs. The service runs from the repository directory, where the app loads its protected `.env` through `dotenv`. An existing systemd unit is copied to `discord-example.service.previous` before replacement. Set `SKIP_LIVELABS_SETUP=1` only when intentionally deploying without semantic workshop search.
+
+For later code-only updates after `npm ci --omit=dev`, run:
+
+```sh
+npm run deploy
+```
+
+The update path repeats preflight, tests, command registration, service installation, restart, and log checks. `BOT_SERVICE_NAME` can override the default systemd unit name.
+
 ## Deployment
 
-The included GitHub Actions workflow runs the full test suite, connects to the configured OCI host, installs production dependencies, registers commands, and restarts `discord-example.service`. Configure these repository values before enabling it:
+The included GitHub Actions workflow runs the full test suite, connects to the configured OCI host, installs production dependencies, synchronizes LiveLabs when its database is configured, runs deployment preflight, registers commands, and installs or restarts `discord-example.service`. Configure these repository values before enabling it:
 
 - Variable: `DEPLOY_HOST`
 - Variable: `DEPLOY_USER`

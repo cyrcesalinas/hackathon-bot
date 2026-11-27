@@ -155,6 +155,23 @@ const AGENT_COMMAND = {
   contexts: [0, 1, 2],
 };
 
+const LIVELABS_COMMAND = {
+  name: 'livelabs',
+  description: 'Find Oracle LiveLabs workshops by meaning',
+  type: 1,
+  integration_types: [0, 1],
+  contexts: [0, 1, 2],
+  options: [
+    {
+      type: 3,
+      name: 'query',
+      description: 'Describe the Oracle product or skill you want to learn',
+      required: true,
+      max_length: 500,
+    },
+  ],
+};
+
 const ALL_COMMANDS = [
   ASK_COMMAND,
   DB_COMMAND,
@@ -163,6 +180,7 @@ const ALL_COMMANDS = [
   OCI_COMMAND,
   AI_DB_COMMAND,
   AGENT_COMMAND,
+  LIVELABS_COMMAND,
   MEMORY_COMMAND,
 ];
 

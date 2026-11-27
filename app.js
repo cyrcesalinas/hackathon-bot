@@ -49,6 +49,8 @@ import {
   StudyQuizError,
 } from './study.js';
 import { answerAdbQuestion } from './agents/db-query.js';
+import { runLiveLabsCommand } from './livelabs/command.js';
+import { isLiveLabsSearchConfigured } from './livelabs/search.js';
 import {
   AgentCommandError,
   buildUserAgentRequest,
@@ -1262,6 +1264,30 @@ function deferAdbScan(res, req) {
   });
 }
 
+function deferLiveLabsCommand(res, req, query) {
+  res.send({ type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE });
+
+  setImmediate(async () => {
+    let content;
+    try {
+      content = limitDiscordMessage(await runLiveLabsCommand(query));
+    } catch (error) {
+      if (error?.userMessage) {
+        content = error.userMessage;
+      } else {
+        console.error('/livelabs failed:', error?.code ?? error?.name ?? 'unknown error');
+        content = 'The LiveLabs search could not be completed right now. Please try again later.';
+      }
+    }
+
+    try {
+      await updateInteractionResponse(req.body.application_id, req.body.token, content);
+    } catch (error) {
+      console.error('Could not update the Discord LiveLabs response:', error.message);
+    }
+  });
+}
+
 /**
  * Interactions endpoint URL where Discord will send HTTP requests
  * Parse request body and verifies incoming requests using discord-interactions package
@@ -1308,6 +1334,38 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
 
     if (name === 'agent') {
       return handleAgentCommand(res, req);
+    }
+
+    if (name === 'livelabs') {
+      const query = getOptionValue(data.options ?? [], 'query');
+      if (typeof query !== 'string' || !query.trim()) {
+        return res.send({
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: {
+            flags: InteractionResponseFlags.EPHEMERAL,
+            content: 'Describe the Oracle product or skill you want to learn.',
+          },
+        });
+      }
+      if (!isLiveLabsSearchConfigured()) {
+        return res.send({
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: {
+            flags: InteractionResponseFlags.EPHEMERAL,
+            content: 'LiveLabs semantic search is not configured yet. Contact the bot administrator.',
+          },
+        });
+      }
+      if (isAdbRateLimited(req)) {
+        return res.send({
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: {
+            flags: InteractionResponseFlags.EPHEMERAL,
+            content: 'You are searching too quickly. Wait a minute and try again.',
+          },
+        });
+      }
+      return deferLiveLabsCommand(res, req, query.trim());
     }
 
     if (name === 'db') {

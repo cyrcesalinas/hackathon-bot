@@ -64,6 +64,7 @@ jobs:
           cd /home/opc/hackathon-bot
           git pull --ff-only origin main
           /usr/local/bin/npm ci --omit=dev
+          /usr/local/bin/npm run livelabs:install -- --if-configured
 
           if ! /usr/local/bin/npm run deploy; then
             sudo journalctl -u discord-example.service -n 100 --no-pager || true
