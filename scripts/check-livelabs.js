@@ -36,9 +36,14 @@ try {
     {},
     { outFormat: oracledb.OUT_FORMAT_OBJECT },
   );
+  console.log(JSON.stringify({ catalog: counts.rows[0], latestImport: latest.rows[0] || null }, null, 2));
   if (!counts.rows[0].ACTIVE) throw new Error('LIVELABS_NO_ACTIVE_WORKSHOPS');
   if (counts.rows[0].MISSING_URL) throw new Error('LIVELABS_WORKSHOP_URLS_MISSING');
-  console.log(JSON.stringify({ catalog: counts.rows[0], latestImport: latest.rows[0] || null }, null, 2));
+  if (counts.rows[0].PENDING || counts.rows[0].FAILED ||
+      counts.rows[0].READY !== counts.rows[0].ACTIVE ||
+      counts.rows[0].WITH_VECTOR !== counts.rows[0].ACTIVE) {
+    throw new Error('LIVELABS_EMBEDDINGS_INCOMPLETE');
+  }
 } catch (error) {
   console.error('LiveLabs check failed:', error.code || error.message || error.name);
   process.exitCode = 1;

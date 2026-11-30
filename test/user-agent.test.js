@@ -5,7 +5,6 @@ import { AgentStoreConflictError, resolveAgentStoreConfig } from '../db/agent-st
 import {
   AgentCommandError,
   buildUserAgentRequest,
-  resolveAgentProviderPolicy,
   saveNewAgent,
   validateNewAgent,
 } from '../agents/user-agent.js';
@@ -39,7 +38,7 @@ test('agent storage falls back to the generic ADB credentials', () => {
   assert.equal(config.owner, 'BOT_APP');
 });
 
-test('agent storage always uses the generic ADB credentials', () => {
+test('agent storage uses generic credentials and an optional owner', () => {
   const config = resolveAgentStoreConfig({
     ADB_USER: 'bot_readonly',
     ADB_PASSWORD: 'generic-password',
