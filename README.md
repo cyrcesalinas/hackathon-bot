@@ -95,6 +95,8 @@ The schema script creates a new `AGENT_PROFILES` table or upgrades an older one 
 
 Agent profiles are globally discoverable. Only the creator can edit, delete, or privately test an agent. Uploaded files and conversation text are not stored permanently by the agent feature.
 
+Include `scripts/workshop-agent-report.sql` when packaging the workshop bot. Lab 5 runs it as `ADMIN` to create a read-only report view for the APEX schema.
+
 ### Personal memory in ADB
 
 Memory automatically reads `about_person` notes for every eligible request, including generic questions, and includes them as dated untrusted context before the model answers. OpenRouter client function tools remain available in the same request: the selected model can call `remember(note)` or refresh `about_person()` with `tool_choice: auto`; the app validates and executes each call, then returns its result in the same tool-calling loop. The selected model must support function tools together with the request's formatting and file inputs. There is no memory enable flag or dedicated memory model setting. A tool-free validation request checks a proposed note before saving, using the model selected for the original request. Existing web-search and datetime tools remain available alongside memory tools.

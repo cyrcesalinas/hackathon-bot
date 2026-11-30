@@ -12,6 +12,7 @@
   "scripts": {
     "start": "node app.js",
     "register": "node commands.js",
+    "setup:check": "node scripts/setup-check.js",
     "memory:agent-check": "node scripts/check-memory-agent.js",
     "test": "node --test",
     "deploy": "npm run register && sudo systemctl restart discord-example.service",
