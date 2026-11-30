@@ -14,7 +14,6 @@ import {
   Events,
   GatewayIntentBits,
 } from 'discord.js';
-import { DiscordRequest } from './utils.js';
 import { eligibleMemoryInput, withDiscordMemory } from './user-memory.js';
 import { isMemoryCommand, runMemoryCommand } from './memory-command.js';
 import { closePersonNotesPool } from './db/person-notes.js';
@@ -1554,7 +1553,7 @@ const mentionClient = new Client({
   presence: {
     status: 'online',
     activities: [{
-      name: 'your next big idea',
+      name: 'Your next big idea',
       type: ActivityType.Listening,
     }],
   },
