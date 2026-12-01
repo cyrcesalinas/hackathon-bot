@@ -1,6 +1,6 @@
 import { ADB_QUERY_CATALOG, replaceAdbQueryCatalog } from './catalog.js';
 import { executeAdbRead } from './connection.js';
-import { isPrivateTable, PRIVATE_TABLES } from './protected-tables.js';
+import { isPrivateTable, PRIVATE_OBJECT_PREFIXES, PRIVATE_TABLES } from './protected-tables.js';
 
 const IDENTIFIER_PATTERN = /^[A-Za-z][A-Za-z0-9_$#]{0,127}$/;
 const MAX_METADATA_ROWS = 5001;
@@ -126,9 +126,14 @@ async function loadCatalogMetadata() {
       WHERE o.OBJECT_TYPE IN ('TABLE', 'VIEW')
         AND o.OWNER = :owner
         AND o.OBJECT_NAME NOT IN (${PRIVATE_TABLES.map((_name, index) => `:private${index}`).join(', ')})
+        ${PRIVATE_OBJECT_PREFIXES.map((_prefix, index) => `AND UPPER(o.OBJECT_NAME) NOT LIKE :privatePrefix${index}`).join('\n        ')}
       ORDER BY o.OBJECT_TYPE, o.OBJECT_NAME, c.COLUMN_ID
       FETCH FIRST ${MAX_METADATA_ROWS} ROWS ONLY`,
-    { owner, ...Object.fromEntries(PRIVATE_TABLES.map((name, index) => [`private${index}`, name])) },
+    {
+      owner,
+      ...Object.fromEntries(PRIVATE_TABLES.map((name, index) => [`private${index}`, name])),
+      ...Object.fromEntries(PRIVATE_OBJECT_PREFIXES.map((prefix, index) => [`privatePrefix${index}`, `${prefix}%`])),
+    },
     MAX_METADATA_ROWS,
   );
 
