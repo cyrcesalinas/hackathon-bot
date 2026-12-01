@@ -16,39 +16,25 @@ test('builds an in-database embedding configuration without credentials', () => 
   assert.equal(isLiveLabsEmbeddingConfigured({}), true);
 });
 
-test('defaults the LiveLabs database account to the generic ADB account', () => {
+test('uses the ADB account for LiveLabs storage and embeddings', () => {
   const config = resolveLiveLabsDbConfig({
-    ADB_USER: 'BOT_APP',
+    ADB_USER: 'ADMIN',
     ADB_PASSWORD: 'secret',
     ADB_CONNECT_STRING: 'database_low',
     ADB_WALLET_DIR: '/wallet',
     ADB_WALLET_PASSWORD: 'wallet-secret',
   });
-  assert.equal(config.user, 'BOT_APP');
+  assert.equal(config.user, 'ADMIN');
   assert.equal(config.password, 'secret');
   assert.equal(config.connectString, 'database_low');
+  assert.equal(config.walletLocation, '/wallet');
   assert.equal(isLiveLabsDbConfigured({
-    ADB_USER: 'BOT_APP',
+    ADB_USER: 'ADMIN',
     ADB_PASSWORD: 'secret',
     ADB_CONNECT_STRING: 'database_low',
     ADB_WALLET_DIR: '/wallet',
     ADB_WALLET_PASSWORD: 'wallet-secret',
   }), true);
-});
-
-test('allows a dedicated LiveLabs database account without duplicating wallet settings', () => {
-  const config = resolveLiveLabsDbConfig({
-    ADB_USER: 'BOT_READONLY',
-    ADB_PASSWORD: 'readonly-secret',
-    ADB_CONNECT_STRING: 'database_low',
-    ADB_WALLET_DIR: '/wallet',
-    ADB_WALLET_PASSWORD: 'wallet-secret',
-    LIVELABS_DB_USER: 'BOT_LIVELABS',
-    LIVELABS_DB_PASSWORD: 'livelabs-secret',
-  });
-  assert.equal(config.user, 'BOT_LIVELABS');
-  assert.equal(config.password, 'livelabs-secret');
-  assert.equal(config.walletLocation, '/wallet');
 });
 
 test('requires a credential or supported local host for remote embeddings', () => {

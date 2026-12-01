@@ -24,7 +24,7 @@ function makeAgent(overrides = {}) {
   };
 }
 
-test('agent storage falls back to the generic ADB credentials', () => {
+test('agent storage uses the ADB credentials and schema', () => {
   const config = resolveAgentStoreConfig({
     ADB_USER: 'bot_app',
     ADB_PASSWORD: 'generic-password',
@@ -36,33 +36,6 @@ test('agent storage falls back to the generic ADB credentials', () => {
   assert.equal(config.user, 'bot_app');
   assert.equal(config.password, 'generic-password');
   assert.equal(config.owner, 'BOT_APP');
-});
-
-test('agent storage uses ADB_USER as its schema even when legacy owner settings are present', () => {
-  const config = resolveAgentStoreConfig({
-    ADB_USER: 'bot_readonly',
-    ADB_PASSWORD: 'generic-password',
-    AGENT_STORE_USER: 'bot_agent_app',
-    AGENT_STORE_PASSWORD: 'agent-password',
-    AGENT_STORE_OWNER: 'bot_agent_owner',
-  });
-
-  assert.equal(config.user, 'bot_readonly');
-  assert.equal(config.password, 'generic-password');
-  assert.equal(config.owner, 'BOT_READONLY');
-});
-
-test('blank agent-store owner falls back to ADB_USER', () => {
-  const config = resolveAgentStoreConfig({
-    ADB_USER: 'bot_data_owner',
-    ADB_PASSWORD: 'generic-password',
-    AGENT_STORE_USER: 'bot_agent_app',
-    AGENT_STORE_PASSWORD: 'agent-password',
-    AGENT_STORE_OWNER: '   ',
-  });
-
-  assert.equal(config.user, 'bot_data_owner');
-  assert.equal(config.owner, 'BOT_DATA_OWNER');
 });
 
 test('researcher preset enables web research and report output', () => {

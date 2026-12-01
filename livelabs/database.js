@@ -7,8 +7,8 @@ let poolPromise;
 export function resolveLiveLabsDbConfig(env = process.env) {
   const walletDir = env.ADB_WALLET_DIR?.trim() || '';
   return {
-    user: env.LIVELABS_DB_USER?.trim() || env.ADB_USER?.trim() || '',
-    password: env.LIVELABS_DB_PASSWORD || env.ADB_PASSWORD || '',
+    user: env.ADB_USER?.trim() || '',
+    password: env.ADB_PASSWORD || '',
     connectString: env.ADB_CONNECT_STRING?.trim() || '',
     configDir: walletDir,
     walletLocation: walletDir,

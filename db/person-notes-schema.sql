@@ -1,6 +1,4 @@
--- Run as the memory schema owner. Safe to rerun; never drops existing data.
--- If ADB_USER and owner differ, grant SELECT, INSERT, UPDATE, DELETE on both
--- tables to the account configured in ADB_USER. Do not grant these to /db.
+-- Run as ADB_USER. Safe to rerun; never drops existing data.
 DECLARE
   n NUMBER;
 BEGIN

@@ -6,7 +6,6 @@ import { memoryConfig } from '../db/person-notes.js';
 const config = memoryConfig();
 let connection;
 try {
-  if (config.user.toUpperCase() !== config.owner) throw new Error('RUN_SETUP_WITH_MEMORY_OWNER_CREDENTIALS');
   const { owner: _owner, ...connectionConfig } = config;
   connection = await oracledb.getConnection(connectionConfig);
   connection.callTimeout = 15_000;
@@ -27,7 +26,7 @@ try {
   }
   console.log('Memory tables and recent-notes index are installed.');
 } catch (error) {
-  console.error('Memory setup failed:', error.code || (error.message?.startsWith('MEMORY_') || error.message?.startsWith('RUN_SETUP_') ? error.message : error.name));
+  console.error('Memory setup failed:', error.code || (error.message?.startsWith('MEMORY_') ? error.message : error.name));
   process.exitCode = 1;
 } finally {
   if (connection) await connection.close();
