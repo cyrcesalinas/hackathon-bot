@@ -17,8 +17,7 @@ const maxConsecutiveFailures = parsePositiveInteger(
   5,
   'LIVELABS_EMBEDDING_MAX_CONSECUTIVE_FAILURES',
 );
-const configuredLimit = process.env.LIVELABS_EMBEDDING_LIMIT?.trim();
-const limit = configuredLimit ? parsePositiveInteger(configuredLimit, undefined, 'LIVELABS_EMBEDDING_LIMIT') : undefined;
+const limit = parsePositiveInteger(process.env.LIVELABS_EMBEDDING_LIMIT, 100000, 'LIVELABS_EMBEDDING_LIMIT');
 const config = getLiveLabsEmbeddingConfig();
 
 let connection;
@@ -42,7 +41,7 @@ try {
     { modelId: config.modelId, retryFailed: retryFailed ? 1 : 0 },
     { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 100000 },
   );
-  const rows = limit ? result.rows.slice(0, limit) : result.rows;
+  const rows = result.rows.slice(0, limit);
 
   for (const row of rows) {
     try {
