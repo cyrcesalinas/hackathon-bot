@@ -6,6 +6,8 @@ export const PRIVATE_TABLES = [
   'USER_MEMORY_SCOPES',
   'LIVELABS_IMPORT_RUNS',
   'LIVELABS_WORKSHOPS',
+  'DBTOOLS$EXECUTION_HISTORY',
+  'WORKSHOP_AGENT_REPORT_V',
 ];
 export const PRIVATE_OBJECT_PREFIXES = ['DM$'];
 
@@ -16,6 +18,7 @@ export function isPrivateTable(name) {
     || PRIVATE_OBJECT_PREFIXES.some((prefix) => objectName.startsWith(prefix));
 }
 export function assertPublicSql(sql) {
-  if (PRIVATE_TABLES.some((name) => new RegExp(`\\b${name}\\b`, 'i').test(sql))
+  const escapedPrivateNames = PRIVATE_TABLES.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (escapedPrivateNames.some((name) => new RegExp(`\\b${name}\\b`, 'i').test(sql))
     || /(?:^|[^A-Za-z0-9_$#])"?DM\$/i.test(sql)) throw new Error('ADB_PRIVATE_TABLE');
 }
