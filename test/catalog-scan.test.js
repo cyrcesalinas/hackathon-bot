@@ -31,26 +31,28 @@ test('formats catalog scans as compact table sections without approval or warnin
   assert.doesNotMatch(output, /auto-approved|warning|sensitive/i);
 });
 
-test('keeps agent profiles out of scans, lookups, and direct database reads', (t) => {
+test('includes agent profiles in scans, natural-language lookups, and read-only queries', (t) => {
   const previousCatalog = [...ADB_QUERY_CATALOG];
   t.after(() => replaceAdbQueryCatalog(previousCatalog));
 
-  assert.equal(isPrivateTable('"BOT_APP"."AGENT_PROFILES"'), true);
+  assert.equal(isPrivateTable('"BOT_APP"."AGENT_PROFILES"'), false);
   const output = formatAdbCatalogScan('BOT_APP', [
     { name: 'AGENT_PROFILES', objectType: 'TABLE', columns: [{ name: 'GOAL', type: 'text' }] },
     { name: 'WORKSHOPS', objectType: 'TABLE', columns: [{ name: 'TITLE', type: 'text' }] },
   ]);
-  assert.doesNotMatch(output, /AGENT_PROFILES/);
+  assert.match(output, /AGENT_PROFILES/);
   assert.match(output, /WORKSHOPS/);
 
   replaceAdbQueryCatalog([{
     id: 'agents',
     source: { owner: 'BOT_APP', name: 'AGENT_PROFILES' },
+    allowUnfilteredList: true,
     columns: [{ id: 'goal', sqlName: 'GOAL', type: 'text', selectable: true }],
   }]);
-  assert.deepEqual(getPublicAdbCatalog(), []);
-  assert.throws(() => validateAdbQueryPlan({ kind: 'list', dataset: 'agents', columns: ['goal'] }), /private/);
-  assert.throws(() => assertPublicSql('SELECT GOAL FROM AGENT_PROFILES'), /ADB_PRIVATE_TABLE/);
+  assert.deepEqual(getPublicAdbCatalog().map((dataset) => dataset.id), ['agents']);
+  const plan = validateAdbQueryPlan({ kind: 'list', dataset: 'agents', columns: ['goal'] });
+  assert.equal(plan.dataset.source.name, 'AGENT_PROFILES');
+  assert.doesNotThrow(() => assertPublicSql('SELECT GOAL FROM AGENT_PROFILES'));
 });
 
 test('hides model-generated LiveLabs tables and views from the database catalog', (t) => {
